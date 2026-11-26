@@ -68,7 +68,7 @@ def screen(c,x,y,w,h,t):
     for j in range(4):
         game_tile(c,x+15+j*(w-25)/4,y+30,(w-60)/4,h-65,j,glow=.5 if j==int(t*2)%4 else 0)
 def site_surface():
-    im=Image.open("assets/site_home_hi.png").convert("RGBA")
+    im=Image.open("shots/site003/home_hi.png").convert("RGBA")
     im.thumbnail((900,18000))
     a=np.array(im).astype(np.float32); al=a[:,:,3:4]/255
     b=np.ascontiguousarray(np.dstack([a[:,:,2:3]*al,a[:,:,1:2]*al,a[:,:,0:1]*al,a[:,:,3:4]]).astype(np.uint8))
