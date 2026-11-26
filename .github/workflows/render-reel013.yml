@@ -1,0 +1,34 @@
+name: Render trial reel 013
+on:
+  push:
+    paths:
+      - '.github/workflows/render-reel013.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libcairo2-dev pkg-config libsndfile1 fonts-dejavu-core
+          pip install pycairo numpy pillow soundfile
+      - name: Render original character animation
+        run: |
+          python studio/render_reel013.py
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of json out/reel013.mp4
+          test -s out/reel013.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel013-preview
+          path: |
+            out/reel013.mp4
+            out/reel013_thumbnail.png
+          if-no-files-found: error
