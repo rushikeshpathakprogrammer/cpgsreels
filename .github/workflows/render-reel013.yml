@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/render-reel013.yml'
+      - 'studio/render_reel013.py'
   workflow_dispatch:
 permissions:
   contents: read
