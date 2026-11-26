@@ -27,6 +27,8 @@ jobs:
           sudo curl --fail --retry 3 -L 'https://raw.githubusercontent.com/google/fonts/main/apache/luckiestguy/LuckiestGuy-Regular.ttf' -o /home/claude/fonts/LuckiestGuy.ttf
       - name: Render original character animation
         run: |
+          # Verify tracked website screenshot and render scene previews
+          test -s shots/site003/home_hi.png
           python studio/render_reel013.py --preview
           python studio/render_reel013.py
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of json out/reel013.mp4
