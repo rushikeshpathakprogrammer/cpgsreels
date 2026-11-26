@@ -96,7 +96,7 @@ def frame(t):
         for j,k in enumerate(("nikki","golu","raju")): actor(c,k,175+j*365,1320,.85,t,"happy",("cheer","thumbs"))
         confetti(c,t,endcard,n=60)
     elif i==0:
-        room(c,t); draw_monitor(c,740,750,480,310,t,screen)
+        room(c,t); draw_monitor(c,740,750,480,310,t,lambda ctx,x,y,w,h: screen(ctx,x,y,w,h,t))
         actor(c,"golu",280,875,1.35,t,"shock",("head","head"),(1,0))
         desk(c); draw_wallet(c,740,1080,.95,open_amt=.85,t=t)
         money_note(c,740,890,.85,rot=-.16,t=t,amount="₹500")
