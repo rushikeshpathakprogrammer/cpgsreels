@@ -1,4 +1,4 @@
-"""Render Reel 014, the quick CPGS GTA V and RDR2 offer."""
+"""Render Reel 014, a CPGS guide to two PC games and their plans."""
 import argparse
 from bisect import bisect_right
 from functools import lru_cache
@@ -11,8 +11,8 @@ from tempfile import TemporaryDirectory
 import cairo
 
 import draw
-from draw import W, H, draw_character, ease_out, fill_stroke, hexc, paint_text, rrect, text_surface
-from reelkit import Mixer, backlight, build_timeline, encode, logo_badge, vignette
+from draw import W, H, draw_character, ease_out, fill_stroke, gamepad, hexc, paint_text, rrect, text_surface
+from reelkit import Mixer, backlight, build_timeline, caption, encode, logo_badge, vignette
 import sfx
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,10 +26,18 @@ MINT = "#7CFFCA"
 WHITE = "#F4F5FF"
 INK = "#121829"
 LINES = [
-    ("01", "golu", ()),
-    ("02", "nikki", ()),
-    ("03", "raju", ()),
-    ("04", "golu", ()),
+    ("01", "golu", ["PC GAMERS!", "CAR CHASE,", "YA GHODE KI SAWAARI?"]),
+    ("02", "nikki", ["STORY KHELOGE,", "YA DOSTON KE SAATH?"]),
+    ("03", "raju", ["*RUK!*", "OFFLINE AUR ONLINE", "PLANS ALAG HAIN."]),
+    ("04", "raju", ["*GTA V* AUR", "*RED DEAD REDEMPTION 2*.", "DONO KE PC OFFLINE PLANS", "*120 RUPEES* PER GAME."]),
+    ("05", "nikki", ["SHEHAR MEIN MISSION", "AUR CAR CHASE CHAHIYE?", "PHIR *GTA V* DEKH."]),
+    ("06", "golu", ["WILD WEST GHOOMNA HAI", "AUR KAHAANI KHELNI HAI?", "*RED DEAD 2* DEKH."]),
+    ("07", "nikki", ["DOSTON SANG KHELNA HAI?", "*120 RUPEES* WALA PLAN", "*OFFLINE* HAI."]),
+    ("08", "raju", ["MULTIPLAYER KE LIYE", "*ONLINE PLAN* DEKH.", "PC REQUIREMENTS AUR", "ACCESS KI SHARTEIN BHI PADH."]),
+    ("09", "golu", ["THEEK HAI, PLAN SAMAJH GAYA.", "AB *DELIVERY KA PROOF*", "KAHAAN DEKHOON?"]),
+    ("10", "raju", ["HUM *GST* AUR *UDYAM*", "REGISTERED HAIN.", "*2,000+ CUSTOMERS*!"]),
+    ("11", "nikki", ["PURANE WHATSAPP ORDERS KE", "SCREENSHOTS SITE KE", "*DELIVERY PROOFS* MEIN HAIN."]),
+    ("12", "golu", ["CHEAPPCGAMES.IN.NET KHOL.", "APNA GAME AUR SAHI PLAN CHUN."]),
 ]
 
 
@@ -176,35 +184,6 @@ def listing(ctx, y, city, active, t):
     dot(ctx, x + width - 32, y + 27, 6, accent, .9 if active else .55)
 
 
-def trust_scene(ctx, proof, t, u, mouth):
-    for x, words, color in (
-        (136, "GST REGISTERED", CYAN),
-        (552, "UDYAM REGISTERED", MINT),
-    ):
-        plate(ctx, x, 690, 392, 77, color, "#20324B", 18)
-        type_at(ctx, words, x + 196, 729, 39, WHITE, display=False, max_width=372)
-
-    type_at(ctx, "2,000+ CUSTOMERS", 510, 845, 66, AMBER, max_width=690)
-    type_at(ctx, "PAST DELIVERY PROOFS ON OUR SITE", 480, 939, 43, MINT, display=False, max_width=675)
-    dot(ctx, 881, 885, 74, MINT)
-    ctx.save()
-    ctx.arc(881, 885, 69, 0, math.tau)
-    ctx.clip()
-    dot(ctx, 881, 885, 70, "#293D59")
-    actor(ctx, "raju", 881, 888, .40, t, mouth, "smirk", ("down", "down"))
-    ctx.restore()
-
-    plate(ctx, 136, 1005, 808, 442, MINT, "#192B3E", 23)
-    ctx.save()
-    rrect(ctx, 146, 1015, 788, 421, 15)
-    ctx.clip()
-    ctx.translate(145, 1011 - 5 * math.sin(u * 1.9))
-    ctx.scale(790 / proof.get_width(), 438 / proof.get_height())
-    ctx.set_source_surface(proof)
-    ctx.paint()
-    ctx.restore()
-
-
 def polygon(ctx, points, color):
     ctx.move_to(*points[0])
     for point in points[1:]:
@@ -268,7 +247,7 @@ def closing_art(city):
     return surface
 
 
-def closing_poster(c, x, y, city, tilt):
+def closing_poster(c, x, y, city, tilt, names=True):
     accent = CYAN if city else AMBER
     c.save()
     c.translate(x, y)
@@ -282,11 +261,12 @@ def closing_poster(c, x, y, city, tilt):
     c.restore()
     type_at(c, "CITY ACTION" if city else "WILD WEST", 0, -214, 36, accent,
             display=False, max_width=360)
-    if city:
-        type_at(c, "GTA V", 0, 204, 104, WHITE, max_width=359)
-    else:
-        type_at(c, "RED DEAD", 0, 172, 59, WHITE, max_width=359)
-        type_at(c, "REDEMPTION 2", 0, 228, 48, WHITE, max_width=361)
+    if names:
+        if city:
+            type_at(c, "GTA V", 0, 204, 104, WHITE, max_width=359)
+        else:
+            type_at(c, "RED DEAD", 0, 172, 59, WHITE, max_width=359)
+            type_at(c, "REDEMPTION 2", 0, 228, 48, WHITE, max_width=361)
     c.restore()
 
 
@@ -343,65 +323,197 @@ def closing_scene(c, t, u, mouth):
     logo_badge(c, path=str(LOGO), cx=919, cy=177, r=52, glow=hexc(AMBER))
 
 
+def pill(c, label, x, y, width, accent, size=47):
+    plate(c, x - width / 2, y - 42, width, 84, accent, "#182942", 20)
+    type_at(c, label, x, y, size, WHITE, display=False, max_width=width - 30)
+
+
+def game_world(c, city, t, u):
+    art = closing_art(city)
+    zoom = 1 + .075 * ease_out(u / 2.7)
+    c.save()
+    c.translate(540, 920)
+    c.scale(3 * zoom, 3.46 * zoom)
+    c.translate(-208 + 7 * math.sin(t * .8), -290)
+    c.set_source_surface(art)
+    c.paint()
+    c.restore()
+    if city:
+        for j in range(8):
+            x = (80 + j * 136 + 153 * u) % 1360 - 140
+            y = 910 + j * 43
+            c.set_source_rgba(*hexc(CYAN if j % 2 else PINK), .25)
+            c.set_line_width(5)
+            c.move_to(x, y)
+            c.line_to(x + 94, y + 18)
+            c.stroke()
+    else:
+        for j in range(18):
+            x = (j * 171 + 44 * u) % W
+            y = 700 + (j * 137) % 620 + 17 * math.sin(t * 3 + j)
+            dot(c, x, y, 2 + j % 3, AMBER, .23)
+
+
+def show_delivery(c, proof, u):
+    plate(c, 102, 583, 876, 518, MINT, "#192B3E", 29)
+    c.save()
+    rrect(c, 114, 594, 852, 492, 18)
+    c.clip()
+    k = 1 + .02 * ease_out(u / 1.8)
+    c.translate(112 - (k - 1) * 418, 597 - (k - 1) * 230)
+    c.scale(855 * k / proof.get_width(), 488 * k / proof.get_height())
+    c.set_source_surface(proof)
+    c.paint()
+    c.restore()
+
+
 class Reel014:
     def __init__(self):
-        self.timeline = build_timeline(VOICE, LINES, {}, lead=.055, default_gap=.11)
+        gaps = {"01": .15, "02": .12, "03": .29, "04": .32, "08": .29, "11": .26}
+        self.timeline = build_timeline(VOICE, LINES, gaps, lead=.055, default_gap=.22)
         self.starts = [line["start"] for line in self.timeline]
-        self.end = self.timeline[-1]["end"] + .74
+        self.end = max(46.35, self.timeline[-1]["end"] + 2.12)
         self.mixer = Mixer(self.timeline, self.end, ["golu", "nikki", "raju"])
         self.proof = cairo.ImageSurface.create_from_png(str(PROOF))
 
     def mix(self, path):
-        self.mixer.add(sfx.chaching(), 0, .44)
-        self.mixer.add(sfx.pop(), self.starts[1], .32)
-        self.mixer.add(sfx.stamp(), self.starts[2] + .13, .41)
-        self.mixer.add(sfx.sparkle(), self.starts[3] + .14, .35)
-        self.mixer.render(path, bpm=123, music_gain=.25)
+        cues = [(0, .02, sfx.boom, .37), (1, .06, sfx.pop, .28), (2, .05, sfx.stamp, .51),
+                (3, .18, sfx.chaching, .44), (4, .16, sfx.whoosh, .39),
+                (5, .12, sfx.whoosh, .32), (6, .12, sfx.error_buzz, .34),
+                (7, .45, sfx.ding, .34), (8, .15, sfx.pop, .35),
+                (9, .28, sfx.stamp, .41), (10, .26, sfx.sparkle, .35),
+                (11, .14, sfx.sparkle, .43)]
+        for i, delay, effect, gain in cues:
+            self.mixer.add(effect(), self.starts[i] + delay, gain)
+        self.mixer.render(path, bpm=123, music_gain=.22)
 
-    def frame(self, t, cover=False):
+    def person(self, c, t, who, x, y, scale, face, arms, gaze=(0, 0), lean=0):
+        actor(c, who, x, y, scale, t, self.mixer.mouth(who, t), face, arms, gaze, lean)
+
+    def cover(self):
         surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
         c = cairo.Context(surface)
-        index = max(0, bisect_right(self.starts, t) - 1)
-        u = max(0, t - self.starts[index])
-        if index == 3:
+        c.set_source_surface(backdrop())
+        c.paint()
+        backlight(c, 301, 902, 570, hexc(CYAN), .29)
+        backlight(c, 791, 891, 570, hexc(AMBER), .26)
+        text(c, "PC GAMERS!", 350, 110, CYAN)
+        text(c, "KAUNSI DUNIYA?", 470, 105, WHITE)
+        closing_poster(c, 310, 872, True, -.10)
+        closing_poster(c, 770, 872, False, .10)
+        actor(c, "golu", 539, 1370, 1.18, 0, 0, "excited", ("thumbs", "hold"), (0, -1))
+        vignette(c)
+        logo_badge(c, path=str(LOGO), cx=919, cy=177, r=52, glow=hexc(CYAN))
+        return surface
+
+    def frame(self, t):
+        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+        c = cairo.Context(surface)
+        i = max(0, bisect_right(self.starts, t) - 1)
+        u = max(0, t - self.starts[i])
+        if i == 11:
             closing_scene(c, t, u, self.mixer.mouth("golu", t))
             return surface
 
-        c.set_source_surface(backdrop())
-        c.paint()
-        for i in range(9):
-            x = (132 + 172 * i + 25 * math.sin(t * .9 + i)) % W
-            y = (437 + 163 * i - t * (20 + i % 3)) % H
-            dot(c, x, y, 2 + i % 3, AMBER if i % 2 else CYAN, .18 + .09 * math.sin(i + t * 3))
-
-        text(c, "CHEAP PC GAMES STORE", 288, 72, CYAN)
-        text(c, "₹120", 451, 213, AMBER, display=False, gain=1 + .025 * math.sin(u * 4) * math.exp(-u))
-        plate(c, 247, 562, 586, 77, AMBER, "#252337", 20)
-        text(c, "PER GAME  •  PC OFFLINE", 600, 48, WHITE, display=False, max_width=536)
-        if index == 2:
-            trust_scene(c, self.proof, t, u, self.mixer.mouth("raju", t))
+        accent = (CYAN, PINK, AMBER, AMBER, CYAN, AMBER, PINK, MINT, PINK, MINT, CYAN)[i]
+        if i in (4, 5):
+            game_world(c, i == 4, t, u)
         else:
-            listing(c, 690, True, index != 1, t)
-            listing(c, 943, False, index != 1, t)
-            if index == 0:
-                who, cx, face, arms, accent = "golu", 437, "shock", ("head", "thumbs"), AMBER
-            else:
-                who, cx, face, arms, accent = "nikki", 605, "doubt", ("shrug", "hip"), PINK
-            backlight(c, cx, 1300, 350, hexc(accent), .25)
-            actor(c, who, cx, 1329, .95, t, self.mixer.mouth(who, t), face, arms, (.2, -.15))
-        if cover:
-            actor(c, "nikki", 757, 1351, .82, t, 0, "doubt", ("hold", "hip"), (-1, 0))
+            c.set_source_surface(backdrop())
+            c.paint()
+            backlight(c, 540, 835, 690, hexc(accent), .15)
+            for j in range(9):
+                x = (132 + 172 * j + 25 * math.sin(t * .9 + j)) % W
+                y = (437 + 163 * j - t * (20 + j % 3)) % H
+                dot(c, x, y, 2 + j % 3, accent, .23 + .09 * math.sin(j + t * 3))
 
+        reveal = ease_out(u / .45)
+        c.save()
+        if i not in (4, 5, 10):
+            z = 1 + .028 * ease_out(u / 1.2)
+            c.translate(540, 900)
+            c.scale(z, z)
+            c.translate(-540, -900)
+        self.shot(c, i, t, u, reveal, accent)
+        c.restore()
         vignette(c)
-        plate(c, 105, 1501, 870, 99, MINT, "#173349", 26)
-        type_at(c, "SHOP", 204, 1550, 46, MINT, display=False)
-        type_at(c, "cheappcgames.in.net", 608, 1550, 63, WHITE, display=False, max_width=610)
-        if index == 1:
-            text(c, "DELIVERY KA PROOF?", 1660, 59, PINK, max_width=800)
-        if cover:
-            text(c, "2,000+ CUSTOMERS", 1660, 52, AMBER, max_width=810)
-        logo_badge(c, path=str(LOGO), cx=919, cy=177, r=52, glow=hexc(CYAN))
+        caption(c, self.timeline, t, cy=1500, size=62)
+        logo_badge(c, path=str(LOGO), cx=919, cy=177, r=52, glow=hexc(accent))
         return surface
+
+    def shot(self, c, i, t, u, k, accent):
+        person = self.person
+        if i == 0:
+            text(c, "PC GAMERS!", 343, 100, CYAN)
+            text(c, "KAUNSI DUNIYA?", 452, 98, WHITE)
+            closing_poster(c, 307 - 47 * (1 - k), 825, True, -.10, names=False)
+            closing_poster(c, 773 + 47 * (1 - k), 825, False, .10, names=False)
+            person(c, t, "golu", 542, 1227, 1.12, "excited", ("thumbs", "hold"), (0, -.7))
+        elif i == 1:
+            text(c, "STORY YA DOSTON KE SAATH?", 404, 78, PINK)
+            pill(c, "STORY", 300 - 40 * (1 - k), 660, 366, AMBER, 57)
+            pill(c, "MULTIPLAYER", 779 + 40 * (1 - k), 660, 366, CYAN, 53)
+            gamepad(c, 547, 833, 1.04, rot=.09 * math.sin(t * 5), col="#303956")
+            person(c, t, "golu", 230, 1139, .90, "confused", ("down", "head"), (1, .12))
+            person(c, t, "nikki", 739, 1078, 1.37, "doubt", ("hip", "shrug"), (-1, 0), -.05)
+        elif i == 2:
+            for j in range(7):
+                path(c, [(70 + j * 162, 1260), (775 + j * 162, 405)], "#465271", 3)
+            text(c, "RUK!", 387, 168, AMBER, gain=.92 + .08 * k, tilt=-.065)
+            text(c, "PEHLE PLAN DEKH", 528, 92, WHITE)
+            pill(c, "OFFLINE", 291, 735, 360, MINT, 55)
+            pill(c, "ONLINE", 789, 735, 360, CYAN, 55)
+            type_at(c, "VS", 540, 735, 47, AMBER)
+            person(c, t, "raju", 544, 1126, 1.31, "smirk", ("up", "thumbs"), (0, -.4))
+        elif i == 3:
+            text(c, "PC OFFLINE OFFER", 363, 84, CYAN)
+            text(c, "₹120", 525, 205, AMBER, display=False, gain=.85 + .15 * k)
+            text(c, "PER GAME", 634, 54, WHITE, display=False)
+            listing(c, 724, True, True, t)
+            listing(c, 984, False, True, t)
+            person(c, t, "raju", 530, 1318, .65, "smirk", ("hold", "hold"))
+        elif i in (4, 5):
+            if i == 4:
+                text(c, "GTA V", 411, 188, CYAN)
+                pill(c, "CITY MISSIONS  •  CAR CHASES", 540, 564, 840, CYAN, 50)
+                person(c, t, "nikki", 784, 1129, 1.12, "smirk", ("down", "hold"), (-1, -.4), -.05)
+            else:
+                text(c, "RED DEAD", 380, 113, AMBER)
+                text(c, "REDEMPTION 2", 497, 114, WHITE)
+                pill(c, "WILD WEST  •  STORY & EXPLORATION", 540, 631, 860, AMBER, 45)
+                person(c, t, "golu", 303, 1118, 1.13, "excited", ("thumbs", "hold"), (1, -.3), .05)
+        elif i == 6:
+            text(c, "DOSTON KE SAATH?", 379, 103, PINK)
+            text(c, "₹120", 641, 172, AMBER, display=False)
+            pill(c, "PC OFFLINE PLAN", 540, 801, 760, AMBER, 57)
+            person(c, t, "nikki", 543, 1140, 1.28, "doubt", ("shrug", "hip"), (0, -.5))
+        elif i == 7:
+            text(c, "ORDER SE PEHLE", 401, 94, MINT)
+            rows = [("ONLINE OPTION + PRICE", CYAN), ("PC REQUIREMENTS", AMBER), ("ACTIVATION + ACCESS", PINK)]
+            for j, (label, color) in enumerate(rows):
+                e = ease_out((u - .48 * j) / .36)
+                if e > 0:
+                    pill(c, label, 540 - 67 * (1 - e), 637 + 162 * j, 797, color, 56)
+            person(c, t, "raju", 829, 1286, .72, "smirk", ("up", "down"), (-1, -.7))
+        elif i == 8:
+            text(c, "DELIVERY KA", 425, 110, PINK)
+            text(c, "PROOF?", 554, 155, WHITE, tilt=-.05)
+            pill(c, "DELIVERY PROOFS", 747, 815, 469, MINT, 42)
+            person(c, t, "golu", 366, 1110, 1.39, "confused", ("head", "shrug"), (1, -.2), .035)
+        elif i == 9:
+            text(c, "CHEAP PC GAMES STORE", 395, 82, WHITE)
+            pill(c, "GST REGISTERED", 540, 627, 803, CYAN, 55)
+            if u > .64:
+                pill(c, "UDYAM REGISTERED", 540, 765, 803, MINT, 55)
+            if u > 1.75:
+                text(c, "2,000+ CUSTOMERS", 961, 84, AMBER)
+            person(c, t, "raju", 539, 1220, .97, "smirk", ("thumbs", "hold"), (0, -.4))
+        else:
+            text(c, "DELIVERY PROOFS", 403, 102, CYAN)
+            text(c, "PAST WHATSAPP ORDERS ON OUR SITE", 506, 44, WHITE, display=False)
+            show_delivery(c, self.proof, u)
+            pill(c, "cheappcgames.in.net", 540, 1180, 812, MINT, 58)
+            person(c, t, "nikki", 814, 1343, .62, "normal", ("shrug", "hip"), (-1, -.7))
 
 
 def main():
@@ -420,9 +532,10 @@ def main():
     out = args.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
     reel = Reel014()
-    reel.frame(0, cover=True).write_to_png(str(out / "reel014-cover.png"))
+    reel.cover().write_to_png(str(out / "reel014-cover.png"))
     if args.preview:
-        for i, t in enumerate((0, *(start + .6 for start in reel.starts[1:])), 1):
+        for i, line in enumerate(reel.timeline, 1):
+            t = line["start"] + .60 * (line["end"] - line["start"])
             reel.frame(t).write_to_png(str(out / f"shot-{i:02d}.png"))
         return
 
