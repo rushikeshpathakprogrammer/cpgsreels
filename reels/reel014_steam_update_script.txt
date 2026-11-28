@@ -1,0 +1,50 @@
+CPGS REEL 014
+2 GB Update? Phir 40 GB Kyun?
+
+A Hinglish PC gaming comedy about Steam's download size and disk work.
+Cover text — STEAM UPDATE / 2 GB VS 40 GB?!
+
+00.07–01.87s   Golu · Context
+“Do GB ka Steam update! Bas do minute.”
+Open on the 2 GB download readout and a slow push toward Golu reaching for his controller.
+
+01.87–03.68s   Nikki · Lean
+“Toh chaalis GB kyun dikh raha hai, champion?”
+Cut to Nikki's eyebrow raise and the 40 GB disk-activity readout.
+
+03.68–07.72s   Raju · Contrarian snapback
+“Ruk! Do GB download hai. Chaalis GB disk pe patch ho raha hai.”
+Raju separates the cyan download and amber disk readouts on screen.
+
+07.72–09.50s   Golu · Reaction
+“Matlab Wi-Fi ko bekaar mein gaali de raha tha?”
+Cut to the blinking router while Golu does a double take.
+
+09.50–13.09s   Raju · Why it happens
+“Haan! Steam chhoti update se bhi badi game files dobaara likh sakta hai.”
+Follow amber data pulses across the SSD as the new file blocks replace the old ones.
+
+13.09–15.91s   Nikki · Analogy
+“Parcel chhota hai. Par almaari poori jamaani hai.”
+Nikki holds a small parcel as a full locker opens and its contents shift.
+
+15.91–20.28s   Raju · What to check
+“Downloads mein Disk Usage dekh. Woh chal raha hai toh patching ho sakti hai.”
+Show an illustrative Downloads graph with flat network activity and moving disk activity.
+
+20.28–25.04s   Nikki · What to do
+“Space kam hai? Steam Storage mein jagah bana, ya game doosri drive pe move kar.”
+Send a game parcel from the crowded C: drive to the roomier D: drive.
+
+25.04–26.76s   Golu · Payoff
+“Achha! Router ki class cancel.”
+Bring back the router and cut to Golu's relieved thumbs-up.
+
+26.76–31.67s   Nikki · CTA
+“Agli Steam update ke liye ye reel save kar.”
+Nikki delivers the save prompt while a bookmark lights up above the trio.
+
+Fact check
+The 2 GB / 40 GB figures are illustrative. Steam can rebuild a larger local pack file while downloading only the changed data.
+Steamworks — https://partner.steamgames.com/doc/sdk/uploading
+Steam Support — https://help.steampowered.com/en/faqs/view/71AB-698D-57EB-178C
