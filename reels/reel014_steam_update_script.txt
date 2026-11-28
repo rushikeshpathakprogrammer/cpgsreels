@@ -1,56 +1,16 @@
-CPGS REEL 014 — GAME AD
-2 GB Update? Phir 40 GB Kyun?
+CPGS REEL 014 — QUICK GAME AD
 
-A Hinglish PC gaming comedy that leads into two Windows PC game listings.
-Cover text — STEAM UPDATE / 2 GB VS 40 GB?! / PC PICKS: GTA V & RDR2
+From frame one and throughout: ₹120 per game • PC offline. GTA V and Red Dead Redemption 2. Shop at cheappcgames.in.net.
 
-00.07–02.18s   Golu · Context
-“Do GB ka Steam update! Bas do minute.”
-Open on the 2 GB download readout and push in toward Golu and his controller.
+0.06–1.69s  Golu
+“Ek sau bees rupaye ka PC game?!”
 
-02.18–04.21s   Nikki · Lean
-“Toh chaalis GB kyun dikh raha hai, champion?”
-Cut to Nikki's eyebrow raise and the 40 GB disk-activity readout.
+1.69–6.37s  Nikki
+“GTA Five ya Red Dead Redemption Two. Dono ke PC offline plans.”
 
-04.21–07.76s   Raju · Contrarian snapback
-“Ruk! Do GB download hai. Chaalis GB disk pe patch ho raha hai.”
-Raju separates the cyan download and amber disk readouts.
+6.37–11.13s  Raju
+“Cheap PC Games dot in dot net kholo. Apna game chuno.”
 
-07.76–09.69s   Golu · Reaction
-“Matlab Wi-Fi ko bekaar mein gaali de raha tha?”
-Cut to the blinking router while Golu does a double take.
-
-09.69–14.25s   Raju · Why it happens
-“Haan! Steam chhoti update se bhi badi game files dobaara likh sakta hai.”
-Follow amber data pulses across the SSD as rebuilt file blocks light up.
-
-14.25–17.52s   Nikki · Analogy
-“Parcel chhota hai. Par almaari poori jamaani hai.”
-Nikki holds a small parcel as the locker opens and its contents shift.
-
-17.52–21.10s   Raju · What to check
-“Downloads mein Disk Usage dekh. Woh chal raha hai toh patching ho sakti hai.”
-Show an illustrative Downloads graph with flat network activity and moving disk activity.
-
-21.10–24.08s   Golu · Pivot to shopping
-“Space check! Ab Cheap PC Games Store se kya kheloon?”
-The controller rises while Golu gets excited about his next game.
-
-24.08–29.03s   Raju · Game showcase
-“City action ke liye GTA Five, ya Wild West ke liye Red Dead Redemption Two.”
-Reveal two Windows PC product cards in sequence with original city and Western illustrations.
-
-29.03–34.59s   Nikki · Offer
-“Dono ka PC offline plan hai, ek sau bees rupaye ka. Har game ka apna plan.”
-Hold ₹120 per game on screen with a clear PC offline label.
-
-34.59–40.33s   Raju · Shopping CTA
-“Cheap PC Games dot in dot net kholo, aur apna game chuno.”
-Hold the store URL and both product names above the cast through the end.
-
-Fact and offer checks
-The 2 GB / 40 GB figures illustrate the difference between download size and work on disk.
-PC offline variants were available for ₹120 per game when checked on 28 November 2026. Current price, availability and access terms are on each listing.
-Steamworks — https://partner.steamgames.com/doc/sdk/uploading
+Price and availability checked 28 November 2026.
 GTA V — https://cheappcgames.in.net/product/grand-theft-auto-5/
 Red Dead Redemption 2 — https://cheappcgames.in.net/product/red-dead-redemption-2/
