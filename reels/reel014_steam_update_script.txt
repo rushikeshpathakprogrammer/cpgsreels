@@ -1,16 +1,32 @@
-CPGS REEL 014 — QUICK GAME AD
+CPGS REEL 014 — OFFER + DELIVERY PROOF
 
-From frame one and throughout: ₹120 per game • PC offline. GTA V and Red Dead Redemption 2. Shop at cheappcgames.in.net.
+0.00–1.33s  Golu · Offer
+“Ek sau bees mein PC game?!”
+₹120 per game, PC offline, both game cards and store URL appear on frame one.
 
-0.06–1.69s  Golu
-“Ek sau bees rupaye ka PC game?!”
+1.33–3.03s  Nikki · Trust question
+“Par bhai, delivery ka proof?”
+Nikki asks the buyer's question while both game cards remain visible.
 
-1.69–6.37s  Nikki
-“GTA Five ya Red Dead Redemption Two. Dono ke PC offline plans.”
+3.03–7.90s  Raju · Proof
+“GST aur Udyam registered. Do hazaar se zyada customers. Delivery proofs site pe hain.”
+Show the two registration labels, the store's customer count and cropped, anonymized examples from its Delivery Proofs section.
 
-6.37–11.13s  Raju
-“Cheap PC Games dot in dot net kholo. Apna game chuno.”
+7.90–11.20s  Golu · Shop
+“Cheap PC Games dot in dot net pe apna game chun.”
+Return to the game choices with the price and store address.
 
-Price and availability checked 28 November 2026.
-GTA V — https://cheappcgames.in.net/product/grand-theft-auto-5/
-Red Dead Redemption 2 — https://cheappcgames.in.net/product/red-dead-redemption-2/
+Reference review — Video-79791.mp4 and Video-47345.mp4 are the same 47.6-second Reel 011.
+0:00–0:03.5 — Golu and the buy button establish the buyer's situation immediately.
+0:03.7–0:05.3 — “Sasta = achhi deal?” makes the viewer think about the decision.
+0:05.4–0:07.4 — Raju's “Galat!” plus a visual cut promises three checks.
+0:07.5–0:27 — A short joke and Nikki's response lead to three checks revealed in order.
+0:28–0:35 — Real store visuals follow the advice. The homepage's delivery examples appear around 0:30.
+0:38–0:47.6 — The cast says the store address, and the end card repeats it.
+
+Source checks — 28 November 2026
+CPGS business registration and customer count — https://cheappcgames.in.net/about-us/
+Store FAQ — https://cheappcgames.in.net/faq/
+Past WhatsApp delivery proofs — https://cheappcgames.in.net/
+GTA V PC offline listing — https://cheappcgames.in.net/product/grand-theft-auto-5/
+Red Dead Redemption 2 PC offline listing — https://cheappcgames.in.net/product/red-dead-redemption-2/

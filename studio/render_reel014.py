@@ -17,6 +17,7 @@ import sfx
 
 ROOT = Path(__file__).resolve().parents[1]
 LOGO = ROOT / "assets/logo.png"
+PROOF = ROOT / "assets/reel014/delivery_proofs.png"
 VOICE = ROOT / "audio/reel014"
 CYAN = "#67ECFF"
 AMBER = "#FFCF69"
@@ -28,6 +29,7 @@ LINES = [
     ("01", "golu", ()),
     ("02", "nikki", ()),
     ("03", "raju", ()),
+    ("04", "golu", ()),
 ]
 
 
@@ -174,17 +176,48 @@ def listing(ctx, y, city, active, t):
     dot(ctx, x + width - 32, y + 27, 6, accent, .9 if active else .55)
 
 
+def trust_scene(ctx, proof, t, u, mouth):
+    for x, words, color in (
+        (136, "GST REGISTERED", CYAN),
+        (552, "UDYAM REGISTERED", MINT),
+    ):
+        plate(ctx, x, 690, 392, 77, color, "#20324B", 18)
+        type_at(ctx, words, x + 196, 729, 39, WHITE, display=False, max_width=372)
+
+    type_at(ctx, "2,000+ CUSTOMERS", 510, 845, 66, AMBER, max_width=690)
+    type_at(ctx, "PAST DELIVERY PROOFS ON OUR SITE", 480, 939, 43, MINT, display=False, max_width=675)
+    dot(ctx, 881, 885, 74, MINT)
+    ctx.save()
+    ctx.arc(881, 885, 69, 0, math.tau)
+    ctx.clip()
+    dot(ctx, 881, 885, 70, "#293D59")
+    actor(ctx, "raju", 881, 888, .40, t, mouth, "smirk", ("down", "down"))
+    ctx.restore()
+
+    plate(ctx, 136, 1005, 808, 442, MINT, "#192B3E", 23)
+    ctx.save()
+    rrect(ctx, 146, 1015, 788, 421, 15)
+    ctx.clip()
+    ctx.translate(145, 1011 - 5 * math.sin(u * 1.9))
+    ctx.scale(790 / proof.get_width(), 438 / proof.get_height())
+    ctx.set_source_surface(proof)
+    ctx.paint()
+    ctx.restore()
+
+
 class Reel014:
     def __init__(self):
         self.timeline = build_timeline(VOICE, LINES, {}, lead=.055, default_gap=.11)
         self.starts = [line["start"] for line in self.timeline]
-        self.end = self.timeline[-1]["end"] + .92
+        self.end = self.timeline[-1]["end"] + .74
         self.mixer = Mixer(self.timeline, self.end, ["golu", "nikki", "raju"])
+        self.proof = cairo.ImageSurface.create_from_png(str(PROOF))
 
     def mix(self, path):
         self.mixer.add(sfx.chaching(), 0, .44)
         self.mixer.add(sfx.pop(), self.starts[1], .32)
-        self.mixer.add(sfx.sparkle(), self.starts[2] + .13, .35)
+        self.mixer.add(sfx.stamp(), self.starts[2] + .13, .41)
+        self.mixer.add(sfx.sparkle(), self.starts[3] + .14, .35)
         self.mixer.render(path, bpm=123, music_gain=.25)
 
     def frame(self, t, cover=False):
@@ -203,27 +236,32 @@ class Reel014:
         text(c, "₹120", 451, 213, AMBER, display=False, gain=1 + .025 * math.sin(u * 4) * math.exp(-u))
         plate(c, 247, 562, 586, 77, AMBER, "#252337", 20)
         text(c, "PER GAME  •  PC OFFLINE", 600, 48, WHITE, display=False, max_width=536)
-        cut = (self.timeline[1]["end"] - self.starts[1]) * .42
-        listing(c, 690, True, index == 0 or (index == 1 and u < cut), t)
-        listing(c, 943, False, index == 0 or (index == 1 and u >= cut), t)
-
-        who, cx, face, arms = (
-            ("golu", 437, "shock", ("head", "thumbs")),
-            ("nikki", 605, "smirk", ("hold", "hip")),
-            ("raju", 540, "smirk", ("hold", "hip")),
-        )[index]
-        accent = (AMBER, PINK, MINT)[index]
-        backlight(c, cx, 1300, 350, hexc(accent), .25)
-        actor(c, who, cx, 1329, .95, t, self.mixer.mouth(who, t), face, arms, (.2, -.15))
+        if index == 2:
+            trust_scene(c, self.proof, t, u, self.mixer.mouth("raju", t))
+        else:
+            listing(c, 690, True, index != 1, t)
+            listing(c, 943, False, index != 1, t)
+            if index == 0:
+                who, cx, face, arms, accent = "golu", 437, "shock", ("head", "thumbs"), AMBER
+            elif index == 1:
+                who, cx, face, arms, accent = "nikki", 605, "doubt", ("shrug", "hip"), PINK
+            else:
+                who, cx, face, arms, accent = "golu", 535, "happy", ("thumbs", "hold"), MINT
+            backlight(c, cx, 1300, 350, hexc(accent), .25)
+            actor(c, who, cx, 1329, .95, t, self.mixer.mouth(who, t), face, arms, (.2, -.15))
         if cover:
             actor(c, "nikki", 757, 1351, .82, t, 0, "doubt", ("hold", "hip"), (-1, 0))
 
         vignette(c)
-        if index == 2:
+        if index == 3:
             backlight(c, 540, 1548, 490, hexc(MINT), .19)
         plate(c, 105, 1501, 870, 99, MINT, "#173349", 26)
         type_at(c, "SHOP", 204, 1550, 46, MINT, display=False)
         type_at(c, "cheappcgames.in.net", 608, 1550, 63, WHITE, display=False, max_width=610)
+        if index == 1:
+            text(c, "DELIVERY KA PROOF?", 1660, 59, PINK, max_width=800)
+        if index == 3 or cover:
+            text(c, "2,000+ CUSTOMERS", 1660, 52, AMBER, max_width=810)
         logo_badge(c, path=str(LOGO), cx=919, cy=177, r=52, glow=hexc(CYAN))
         return surface
 
@@ -231,11 +269,11 @@ class Reel014:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "out")
-    parser.add_argument("--preview", action="store_true", help="Write frame zero and the two remaining shots.")
+    parser.add_argument("--preview", action="store_true", help="Write a review frame for each beat.")
     args = parser.parse_args()
     font_dir = Path(os.environ.get("CPGS_FONT_DIR", draw.FONTS))
     draw.FONTS = str(font_dir) + os.sep
-    required = [LOGO, *(VOICE / f"{item[0]}.wav" for item in LINES),
+    required = [LOGO, PROOF, *(VOICE / f"{item[0]}.wav" for item in LINES),
                 font_dir / "LuckiestGuy.ttf", font_dir / "Baloo2.ttf"]
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
@@ -246,7 +284,7 @@ def main():
     reel = Reel014()
     reel.frame(0, cover=True).write_to_png(str(out / "reel014-cover.png"))
     if args.preview:
-        for i, t in enumerate((0, reel.starts[1] + .6, reel.starts[2] + .6), 1):
+        for i, t in enumerate((0, *(start + .6 for start in reel.starts[1:])), 1):
             reel.frame(t).write_to_png(str(out / f"shot-{i:02d}.png"))
         return
 
