@@ -1,5 +1,6 @@
 """Cartoon drawing primitives (pycairo): characters, room, phone, effects."""
-import math, cairo
+import math, os, cairo
+from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -25,12 +26,12 @@ def star(ctx, x, y, r, n=5, inner=0.45, rot=-math.pi/2):
     ctx.close_path()
 
 # ---------- text via PIL (cached) ----------
-FONTS = "/home/claude/fonts/"
+FONTS = Path(os.environ.get("CPGS_FONT_DIR", "/home/claude/fonts"))
 _cache = {}
 def text_surface(text, size, fill=(255,255,255), stroke=(25,20,22), sw=None, font="LuckiestGuy.ttf", box=None, pad=18, grad=None, glow=None):
-    key=(text,size,fill,stroke,sw,font,box,grad,glow)
+    key=(text,size,fill,stroke,sw,font,box,pad,grad,glow)
     if key in _cache: return _cache[key]
-    f = ImageFont.truetype(FONTS+font, size)
+    f = ImageFont.truetype(str(Path(FONTS) / font), size)
     if font=="Baloo2.ttf": f.set_variation_by_axes([800])
     sw = sw if sw is not None else max(2,size//9)
     if glow: pad = max(pad, size//3)

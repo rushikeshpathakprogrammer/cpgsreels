@@ -4,6 +4,12 @@ on:
     paths:
       - '.github/workflows/render-reel013.yml'
       - 'studio/render_reel013.py'
+      - 'studio/draw.py'
+      - 'studio/reelkit.py'
+      - 'studio/sfx.py'
+      - 'audio/reel013/*.wav'
+      - 'assets/logo.png'
+      - 'shots/site003/home_hi.png'
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,21 +25,23 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libcairo2-dev pkg-config libsndfile1 fonts-dejavu-core
-          pip install pycairo numpy pillow soundfile
+          sudo apt-get install -y ffmpeg libcairo2-dev pkg-config libsndfile1
+          python -m pip install pycairo==1.29.2 numpy==2.4.6 pillow==13.0.0 soundfile==0.14.0 scipy==1.16.3
       - name: Install original typography
         run: |
-          sudo mkdir -p /home/claude/fonts
-          sudo curl --fail --retry 3 -L 'https://raw.githubusercontent.com/google/fonts/main/ofl/baloo2/Baloo2%5Bwght%5D.ttf' -o /home/claude/fonts/Baloo2.ttf
-          sudo curl --fail --retry 3 -L 'https://raw.githubusercontent.com/google/fonts/main/apache/luckiestguy/LuckiestGuy-Regular.ttf' -o /home/claude/fonts/LuckiestGuy.ttf
+          font_dir="$RUNNER_TEMP/cpgs-fonts"
+          mkdir -p "$font_dir"
+          fonts='https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e'
+          curl --fail --retry 3 -L "$fonts/ofl/baloo2/Baloo2%5Bwght%5D.ttf" -o "$font_dir/Baloo2.ttf"
+          curl --fail --retry 3 -L "$fonts/apache/luckiestguy/LuckiestGuy-Regular.ttf" -o "$font_dir/LuckiestGuy.ttf"
+          echo "CPGS_FONT_DIR=$font_dir" >> "$GITHUB_ENV"
       - name: Render original character animation
         run: |
-          # Verify tracked website screenshot and render scene previews
-          test -s shots/site003/home_hi.png
           python studio/render_reel013.py --preview
           python studio/render_reel013.py
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of json out/reel013.mp4
           test -s out/reel013.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json out/reel013.mp4
+          ffmpeg -v error -xerror -i out/reel013.mp4 -f null -
       - uses: actions/upload-artifact@v4
         with:
           name: reel013-preview
