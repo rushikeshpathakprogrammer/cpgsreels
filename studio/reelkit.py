@@ -114,11 +114,20 @@ def encode(frame_fn, NF, wav, out):
          "-i",wav,"-c:v","libx264","-preset","medium","-crf","21","-maxrate","4500k","-bufsize","9000k",
          "-pix_fmt","yuv420p","-profile:v","high","-g","60","-c:a","aac","-b:a","128k","-ar","44100","-ac","2",
          "-af","loudnorm=I=-14:TP=-1.5:LRA=11","-movflags","+faststart","-shortest",out]
-    p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
-    for i in range(NF):
-        p.stdin.write(frame_fn(i/FPS).get_data())
-        if i%300==0: print("frame",i,"/",NF,flush=True)
-    p.stdin.close(); p.wait()
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as process:
+        try:
+            for i in range(NF):
+                process.stdin.write(frame_fn(i / FPS).get_data())
+                if i % 300 == 0:
+                    print("frame", i, "/", NF, flush=True)
+            process.stdin.close()
+        except BrokenPipeError:
+            raise subprocess.CalledProcessError(process.wait(), cmd) from None
+        except BaseException:
+            process.kill()
+            raise
+        if process.wait():
+            raise subprocess.CalledProcessError(process.returncode, cmd)
 
 # ---- brand logo badge (round, bordered) for top-right of every reel ----
 _LOGO = {}
