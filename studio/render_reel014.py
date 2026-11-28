@@ -12,7 +12,7 @@ import cairo
 
 import draw
 from draw import (
-    H, W, clamp, draw_character, ease_out, ease_out_back, fill_stroke, gamepad,
+    H, W, draw_character, ease_out, ease_out_back, fill_stroke, gamepad,
     hexc, paint_text, rrect, star, text_surface,
 )
 from reelkit import Mixer, backlight, build_timeline, caption, encode, logo_badge, vignette
@@ -35,9 +35,10 @@ LINES = [
     ("05", "raju", ["HAAN! STEAM CHHOTI UPDATE SE BHI", "BADI GAME FILES", "*DOBAARA LIKH* SAKTA HAI."]),
     ("06", "nikki", ["*PARCEL* CHHOTA HAI.", "PAR ALMAARI POORI JAMAANI HAI."]),
     ("07", "raju", ["DOWNLOADS MEIN *DISK USAGE* DEKH.", "WOH CHAL RAHA HAI TOH", "PATCHING HO SAKTI HAI."]),
-    ("08", "nikki", ["*SPACE KAM HAI?*", "STEAM STORAGE MEIN JAGAH BANA,", "YA GAME DOOSRI DRIVE PE MOVE KAR."]),
-    ("09", "golu", ["ACHHA!", "ROUTER KI CLASS CANCEL."]),
-    ("10", "nikki", ["AGLI STEAM UPDATE KE LIYE", "YE REEL *SAVE KAR*."]),
+    ("08", "golu", ["*SPACE CHECK!*", "AB CHEAP PC GAMES STORE SE", "KYA KHELOON?"]),
+    ("09", "raju", ["CITY ACTION KE LIYE *GTA V*", "YA WILD WEST KE LIYE", "*RED DEAD REDEMPTION 2*"]),
+    ("10", "nikki", ["DONO KA *PC OFFLINE PLAN* HAI", "*120 RUPEES* KA.", "HAR GAME KA APNA PLAN."]),
+    ("11", "raju", ["*CHEAPPCGAMES.IN.NET* KHOLO", "AUR APNA GAME CHUNO."]),
 ]
 
 
@@ -295,36 +296,85 @@ def usage(c, u, t):
         dot(c, 855, 967, 14 + 3 * math.sin(t * 6), AMBER, .76)
 
 
-def drive_card(c, x, y, name, amount, color):
-    plate(c, x - 194, y - 126, 388, 253, color, "#18263D")
-    type_at(c, name, x, y - 61, 57, color)
-    rounded(c, x - 148, y + 18, 296, 29, 14, "#354155")
-    rounded(c, x - 148, y + 18, 296 * amount, 29, 14, color)
-    for i in range(3):
-        dot(c, x - 131 + i * 20, y + 80, 4, color, .5 + i * .19)
+@lru_cache(maxsize=2)
+def product_art(city):
+    """Illustrated genre vignettes behind the two actual listing names."""
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 810, 268)
+    c = cairo.Context(surf)
+    colors = ("#304B71", "#121B36", "#DA809D") if city else ("#9D5841", "#292037", "#FFE199")
+    g = cairo.LinearGradient(0, 0, 0, 268)
+    g.add_color_stop_rgb(0, *hexc(colors[0]))
+    g.add_color_stop_rgb(1, *hexc(colors[1]))
+    c.set_source(g)
+    c.paint()
+    dot(c, 666, 81, 44, colors[2], .94)
+    if city:
+        for i in range(10):
+            x = 375 + i * 48
+            y = 123 + (i * 31) % 77
+            rounded(c, x, y, 38, 155, 2, "#233050")
+            for j in range(4):
+                dot(c, x + 8 + 12 * (j % 2), y + 12 + 13 * j, 2, AMBER, .68)
+        path(c, [(555, 268), (631, 219), (729, 218), (807, 268)], "#12223E", 34)
+        path(c, [(655, 267), (690, 240)], "#7D5876", 3)
+    else:
+        for ink, points in (
+            ("#9F5848", [(300, 194), (455, 108), (501, 168), (599, 124), (810, 172)]),
+            ("#6E4145", [(354, 200), (524, 163), (580, 192), (718, 110), (810, 179)]),
+            ("#362638", [(317, 237), (516, 192), (619, 215), (710, 181), (810, 219)]),
+        ):
+            c.move_to(*points[0])
+            for point in points[1:]:
+                c.line_to(*point)
+            c.line_to(810, 268)
+            c.line_to(points[0][0], 268)
+            c.close_path()
+            c.set_source_rgb(*hexc(ink))
+            c.fill()
+    shadow = cairo.LinearGradient(0, 0, 670, 0)
+    shadow.add_color_stop_rgba(0, .04, .06, .12, .89)
+    shadow.add_color_stop_rgba(.64, .04, .06, .12, .36)
+    shadow.add_color_stop_rgba(1, .04, .06, .12, 0)
+    c.set_source(shadow)
+    c.paint()
+    return surf
 
 
-def bookmark(c, x, y, scale, tint=AMBER):
+def listing(c, y, city, u):
+    accent = CYAN if city else AMBER
+    k = ease_out(u / .47)
+    if k <= .001:
+        return
+    x = 136 + (1 - k) * (-105 if city else 105)
     c.save()
-    c.translate(x, y)
-    c.scale(scale, scale)
-    c.move_to(-43, -61)
-    c.line_to(43, -61)
-    c.line_to(43, 63)
-    c.line_to(0, 31)
-    c.line_to(-43, 63)
-    c.close_path()
-    fill_stroke(c, hexc(tint), 6, hexc(INK))
+    c.push_group()
+    plate(c, x, y, 810, 268, accent, "#17243E")
+    c.save()
+    rrect(c, x + 3, y + 3, 804, 262, 24)
+    c.clip()
+    c.set_source_surface(product_art(city), x, y)
+    c.paint()
+    c.restore()
+    type_at(c, "CITY ACTION" if city else "WILD WEST", x + 192, y + 53,
+            34, accent, display=False)
+    if city:
+        type_at(c, "GTA V", x + 192, y + 138, 100, WHITE)
+    else:
+        type_at(c, "RED DEAD", x + 218, y + 111, 66, WHITE)
+        type_at(c, "REDEMPTION 2", x + 218, y + 168, 55, WHITE)
+    type_at(c, "WINDOWS PC", x + 192, y + 226, 33, accent, display=False)
+    c.pop_group_to_source()
+    c.paint_with_alpha(k)
     c.restore()
 
 
 class Reel014:
     def __init__(self):
         self.timeline = build_timeline(VOICE, LINES, {
-            "01": .10, "02": .10, "03": .23, "06": .20, "09": .18,
-        }, lead=.07, default_gap=.20)
+            "01": .10, "02": .10, "03": .23, "06": .20, "09": .17, "10": .16,
+        }, lead=.07, default_gap=.18)
         self.starts = [item["start"] for item in self.timeline]
-        self.end = self.timeline[-1]["end"] + 2.0
+        self.end = self.timeline[-1]["end"] + 2.15
         self.mixer = Mixer(self.timeline, self.end, ["golu", "nikki", "raju"])
 
     def person(self, c, t, who, x, y, size, face, arms, gaze=(0, 0), lean=0):
@@ -333,8 +383,8 @@ class Reel014:
     def mix(self, output):
         cues = [(0, 0, sfx.boom, .51), (1, 0, sfx.stamp, .60), (2, .035, sfx.whoosh, .36),
                 (3, .14, sfx.boing, .32), (4, .25, sfx.ticks, .26), (5, .27, sfx.pop, .41),
-                (6, .50, sfx.ding, .34), (7, .60, sfx.whoosh, .38), (8, .27, sfx.boing, .33),
-                (9, .82, sfx.sparkle, .39)]
+                (6, .50, sfx.ding, .34), (7, .34, sfx.pop, .38), (8, .10, sfx.whoosh, .35),
+                (9, .45, sfx.chaching, .42), (10, .10, sfx.sparkle, .43)]
         for i, delay, make, gain in cues:
             self.mixer.add(make(), self.starts[i] + delay, gain)
         theme = sfx.synthwave_track(self.end + 1, bpm=119, seed=14)
@@ -381,49 +431,59 @@ class Reel014:
             usage(c, u, t)
             n(c, t, "raju", 837, 1302, .93, "smirk", ("up", "down"), (-1, -.9))
         elif i == 7:
-            text(c, "SPACE KAM HAI?", 423, 120, PINK, gain=pop)
-            drive_card(c, 296, 831, "DRIVE C:", .93 - .29 * ease_out((u - .62) / .95), AMBER)
-            drive_card(c, 784, 831, "DRIVE D:", .25 + .24 * ease_out((u - .62) / .95), MINT)
-            arrow(c, 540, 831, 35, MINT)
-            parcel(c, 318 + 450 * ease_out((u - .53) / 1.19), 655, .50, t)
-            n(c, t, "nikki", 530, 1193, 1.16, "smirk", ("shrug", "point"), (1, -.4))
+            text(c, "SPACE CHECK!", 384, 106, MINT)
+            text(c, "AB KYA KHELOON?", 496, 103, WHITE, gain=pop)
+            backlight(c, 741, 845, 365, hexc(MINT), .42)
+            gamepad(c, 742, 853 - 46 * ease_out(u / .6), 1.65,
+                    rot=-.16 + .054 * math.sin(t * 4), col="#345B70")
+            n(c, t, "golu", 345, 1100, 1.46, "excited", ("thumbs", "hold"), (1, -1), .05)
         elif i == 8:
-            text(c, "ROUTER SAFE HAI", 436, 102, MINT, gain=pop)
-            router(c, 790 + 15 * math.sin(t * 4), 862, 1.11, t, True)
-            n(c, t, "golu", 340, 1080, 1.42, "happy", ("thumbs", "hold"), (1, 0), .032)
-            n(c, t, "raju", 840, 1250, .83, "smirk", ("down", "hip"), (-1, 0))
+            text(c, "APNA NEXT GAME CHUNO", 409, 79, CYAN, gain=pop)
+            listing(c, 532, True, u + .08)
+            listing(c, 839, False, u - 1.52)
+            n(c, t, "raju", 805, 1277, .83, "smirk", ("up", "down"), (-1, -.8))
+        elif i == 9:
+            text(c, "PC OFFLINE PLANS", 417, 94, PINK, gain=pop)
+            plate(c, 114, 565, 852, 520, AMBER, "#212039", 38)
+            backlight(c, 540, 795, 393, hexc(AMBER), .32)
+            text(c, "GTA V  /  RDR2", 670, 92, WHITE)
+            type_at(c, "₹120", 540, 829, 197, AMBER, display=False, gain=pop)
+            text(c, "PER GAME  •  PC OFFLINE", 1010, 53, WHITE, display=False)
+            n(c, t, "nikki", 350, 1245, .97, "smirk", ("hip", "point"), (1, -.5))
         else:
-            text(c, "NEXT STEAM UPDATE?", 396, 86, CYAN)
-            text(c, "SAVE KAR LO", 515, 119, AMBER, gain=pop, tilt=-.045)
-            backlight(c, 558, 711, 300, hexc(AMBER), .35)
-            bookmark(c, 558, 722, 1.35 + .08 * math.sin(u * 4))
+            text(c, "CHEAP PC GAMES STORE", 393, 78, CYAN)
+            text(c, "SHOP PC GAMES", 512, 110, AMBER, gain=pop, tilt=-.037)
+            plate(c, 101, 638, 878, 139, MINT, "#183247", 32)
+            type_at(c, "cheappcgames.in.net", 540, 706, 78, WHITE, display=False, max_width=797)
+            type_at(c, "GTA V   /   RED DEAD REDEMPTION 2", 540, 843, 46, MINT, display=False, max_width=840)
             p = ease_out(u / .5)
-            for j, (x, y) in enumerate(((407, 650), (717, 642), (700, 840), (396, 802))):
-                star(c, x, y + math.sin(t * 4 + j) * 11, 18 * p, n=4, inner=.37)
+            for j, (x, y) in enumerate(((134, 931), (930, 902), (628, 940), (431, 904))):
+                star(c, x, y + math.sin(t * 4 + j) * 11, 14 * p, n=4, inner=.37)
                 c.set_source_rgba(*hexc(AMBER), .72)
                 c.fill()
             n(c, t, "golu", 199, 1260, .99, "happy", ("cheer", "down"), (1, -1), .04)
-            n(c, t, "raju", 881, 1255, .98, "smirk", ("down", "thumbs"), (-1, 0), -.03)
-            n(c, t, "nikki", 548, 1072, 1.33, "smirk", ("hold", "hip"), (0, -1), -.03)
+            n(c, t, "nikki", 884, 1251, .98, "smirk", ("down", "thumbs"), (-1, 0), -.03)
+            n(c, t, "raju", 545, 1119, 1.28, "smirk", ("hold", "hip"), (0, -1), -.03)
 
     def frame(self, t):
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
         c = cairo.Context(surf)
         i = max(0, bisect_right(self.starts, t) - 1)
         u = max(0, t - self.starts[i])
-        location = ("room", "room", "circuit", "room", "circuit", "locker", "circuit", "locker", "room", "circuit")[i]
-        accent = (CYAN, PINK, CYAN, PINK, CYAN, PINK, AMBER, MINT, MINT, CYAN)[i]
+        location = ("room", "room", "circuit", "room", "circuit", "locker", "circuit",
+                    "room", "circuit", "circuit", "circuit")[i]
+        accent = (CYAN, PINK, CYAN, PINK, CYAN, PINK, AMBER, MINT, CYAN, PINK, MINT)[i]
         walls(c, location, accent, t)
         c.save()
         zoom = 1 + (.052 if i in (0, 1, 3, 5, 8) else .026) * ease_out(u / 1.6)
-        focus = (420, 720, 540, 510, 555, 610, 505, 530, 430, 540)[i]
+        focus = (420, 720, 540, 510, 555, 610, 505, 530, 490, 540, 540)[i]
         c.translate(focus + 11 * math.sin(u * 2.1), 850)
         c.scale(zoom, zoom)
         c.translate(-focus, -850)
         self.shot(c, i, t, u)
         c.restore()
 
-        if i in (2, 4, 6, 7) and u < .14:
+        if i in (2, 4, 6, 8) and u < .14:
             cut = (1 - ease_out(u / .14)) * 920
             c.move_to(0, 0)
             c.line_to(cut, 0)
@@ -457,6 +517,8 @@ class Reel014:
         n = self.person
         n(c, 0, "golu", 363, 1170, 1.64, "shock", ("head", "head"), (1, 0), .04)
         n(c, 0, "nikki", 767, 1395, 1.05, "doubt", ("shrug", "hip"), (-1, -1), -.05)
+        plate(c, 124, 1582, 832, 115, MINT, "#183347", 28)
+        text(c, "PC PICKS  /  GTA V & RDR2", 1640, 56, WHITE, display=False, max_width=765)
         vignette(c)
         logo_badge(c, path=str(LOGO), cx=914, cy=201, r=58, glow=hexc(CYAN))
         return surf
