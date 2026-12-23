@@ -24,8 +24,9 @@ import sfx
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "assets/reel022"
 LOGO = ART / "cpgs-logo.png"
-VOICES = ROOT / "audio/reel022"
-NAME = "reel022_santa_ka_budget_over"
+VOICES = ROOT / "audio/reel022_winter_sale"
+GIFT_VOICE = ROOT / "audio/reel022_winter_gift/10.wav"
+NAME = "reel022_santa_ka_budget_over_winter_sale"
 URL, PRICE = "cheappcgames.in.net", "₹100"
 GOLD, WHITE, RED, PINK = "#FFD674", "#FFF4E4", "#FF776E", "#FF9DB9"
 MINT, CYAN, LILAC, INK = "#A3F5C3", "#88DFFA", "#C8AAF2", "#160E27"
@@ -39,6 +40,8 @@ DIALOGUE = [
     ("raju", ("ARRE, SANTA KA *WAIT KYUN?*", "APNE *BUDGET* MEIN GAMES DHOONDH NA!")),
     ("raju", ("*CHEAP PC GAMES STORE* PE", "PC GAMES SIRF *₹100* SE", "SHURU HOTE HAIN!")),
     ("golu", ("ITNE MEIN?! *SANTA KO CHHUTTI* DE DO!",)),
+    ("raju", ("AUR *WINTER SALE* BHI LIVE HAI!", "DO *ELIGIBLE PC GAMES* LO,", "COUPON *CPGS10* SE TEN PERCENT OFF!")),
+    ("raju", ("AUR *₹350 SE UPAR* KE ORDERS PAR", "*CANVA PRO* BHI FREE HAI!", "ACCESS KI DETAILS WEBSITE PE DEKH LENA.")),
     ("nikki", ("RUKO! *ITNA SASTA?*", "PAYMENT SE PEHLE *PROOF KYA HAI?*")),
     ("raju", ("*GST REGISTERED* HAI,", "*UDYAM* YAANI *MSME REGISTERED* BHI!", "AUR CUSTOMERS KE ACTUAL *DELIVERY PROOFS*", "WEBSITE PE CHECK KAR SAKTI HAI.")),
     ("raju", ("APNE *BUDGET* KA GAME CHOOSE KAR,", "AUR ORDER SE PEHLE *PLAN* AUR", "*ACTIVATION DETAILS* CHECK KAR LENA!")),
@@ -47,9 +50,9 @@ DIALOGUE = [
     ("raju", ("TERI BHI *WISHLIST READY* HAI?", "*LINK BIO MEIN* HAI!")),
 ]
 # In a tight exchange, hold a setup only for its intentional reaction beat.
-REACTION_GAPS = {2: .24, 11: .23}
+REACTION_GAPS = {2: .24, 13: .23}
 NORMAL_GAP = .085
-END_HOLD = 2.9
+END_HOLD = 3.4
 
 def fit_audio(samples, pace):
     if abs(pace-1.0) <= .005:
@@ -257,11 +260,12 @@ def frame_start(seconds):
 
 
 def make_timeline():
-    clips = [load_voice(VOICES / f"{i:02d}.wav") for i in range(1, len(DIALOGUE) + 1)]
+    clips = [load_voice(GIFT_VOICE if i==10 else VOICES / f"{i:02d}.wav")
+             for i in range(1,len(DIALOGUE)+1)]
     natural = sum(map(len, clips)) / SR
     gap_budget = .14 + sum(REACTION_GAPS.get(i, NORMAL_GAP) + 1 / FPS
                             for i in range(len(clips) - 1))
-    pace = min(1.15,max(.94,natural/(44.6-gap_budget)))
+    pace = min(1.15,max(.94,natural/(53.8-gap_budget)))
     timeline = []
     at = 0.0
     for index, ((speaker, chunks), raw) in enumerate(zip(DIALOGUE, clips)):
@@ -395,21 +399,6 @@ def ssd_wish(c,x,y,s,angle=0):
     c.restore()
 
 
-def christmas_tree(c,x,y,s):
-    c.save()
-    c.translate(x,y)
-    c.scale(s,s)
-    flat(c,-5,16,10,13,2,"#A66B54")
-    for top,size in ((-24,13),(-16,19),(-6,25)):
-        polygon(c,[(0,top),(-size,top+23),(size,top+23)],"#51BA91",INK,2)
-    star(c,0,-25,7,n=5)
-    c.set_source_rgb(*hexc(GOLD))
-    c.fill()
-    for px,py in ((-8,-3),(8,6),(-13,13)):
-        disk(c,px,py,2,RED)
-    c.restore()
-
-
 def festive_score(seconds):
     sample_count = round(seconds*SR)
     music = np.zeros(sample_count,np.float32)
@@ -452,7 +441,7 @@ class SantaReel:
     def __init__(self):
         self.timeline,self.endcard=make_timeline()
         self.starts = [line["start"] for line in self.timeline]
-        self.mixer=Mixer(self.timeline,max(47.04,self.endcard+END_HOLD),("golu","nikki","raju"))
+        self.mixer=Mixer(self.timeline,max(56.04,self.endcard+END_HOLD),("golu","nikki","raju"))
         self.product=raster(ART/"listing-title.png")
         self.price=raster(ART/"listing-price.png")
         self.art=raster(ART/"listing-art.png")
@@ -460,7 +449,7 @@ class SantaReel:
         self.faq=raster(ART/"store-faq.png")
         self.proofs=raster(ART/"delivery-proofs.png")
         self.price_at=self.starts[6]+.60*(self.timeline[6]["end"]-self.starts[6])
-        self.proof_at=self.starts[9]+.54*(self.timeline[9]["end"]-self.starts[9])
+        self.proof_at=self.starts[11]+.54*(self.timeline[11]["end"]-self.starts[11])
 
     def line_index(self,t):
         return max(0,bisect_right(self.starts,t)-1)
@@ -491,8 +480,9 @@ class SantaReel:
             (0,.00,bell,.26),(0,.13,sfx.boom,.26),(1,.07,sfx.pop,.21),
             (2,.18,paper_rustle,.49),(3,.02,sfx.boing,.25),
             (5,.10,sfx.whoosh,.20),(7,.22,sfx.pop,.29),
-            (8,.06,bell,.18),(9,.30,sfx.ding,.24),(9,1.8,sfx.pop,.21),
-            (10,.06,sfx.whoosh,.21),(12,.07,sfx.boing,.27),(13,.05,bell,.19),
+            (8,.11,sfx.sparkle,.33),(9,.10,bell,.29),
+            (10,.06,bell,.18),(11,.30,sfx.ding,.24),(11,1.8,sfx.pop,.21),
+            (12,.06,sfx.whoosh,.21),(14,.07,sfx.boing,.27),(15,.05,bell,.19),
         ):
             self.mixer.add(sound(),self.starts[i]+offset,gain)
         self.mixer.add(sfx.chaching(),self.price_at,.40)
@@ -508,14 +498,14 @@ class SantaReel:
             return surface
         i=self.line_index(t)
         u=t-self.starts[i]
-        mood="close" if i in (2,3,8) else "offer" if 6<=i<=10 else "wide"
+        mood="close" if i in (2,3,10) else "offer" if 6<=i<=12 else "wide"
         paint_layer(c,room(mood))
         c.save()
-        zoom=1+(.047 if i in (0,3,7,12) else .018)*ease_out(u/.50)
+        zoom=1+(.047 if i in (0,3,7,14) else .018)*ease_out(u/.50)
         c.translate(513,958)
         c.scale(zoom,zoom)
         c.translate(-513,-958)
-        if i<2 or i>=11:
+        if i<2 or i>=13:
             self.letter_shot(c,i,t)
         elif i<4:
             self.wishlist_shot(c,i,t,u)
@@ -524,13 +514,15 @@ class SantaReel:
         elif i<8:
             self.offer(c,i,t,u)
         elif i<10:
+            self.sale(c,i,t,u)
+        elif i<12:
             self.trust(c,i,t)
         else:
             self.plan_shot(c,t)
         c.restore()
-        if i in (2,6,8,11) and u<.12:
+        if i in (2,6,8,10,13) and u<.12:
             x=1490*ease_out(u/.12)
-            polygon(c,[(x-132,0),(x,0),(x-292,H),(x-423,H)],"#C26878" if i in (2,11) else "#D8A25F")
+            polygon(c,[(x-132,0),(x,0),(x-292,H),(x-423,H)],"#C26878" if i in (2,13) else "#D8A25F")
         paint_layer(c,stage_grade())
         logo(c,x=916,y=240,size=126)
         c.save()
@@ -542,25 +534,25 @@ class SantaReel:
         return surface
 
     def letter_shot(self,c,i,t):
-        ending=i>=11
+        ending=i>=13
         if ending:
-            title(c,"SANTA SE EK AUR WISH?" if i==11 else "AB SSD CHAHIYE!",
-                  402,101,PINK if i==11 else GOLD)
+            title(c,"SANTA SE EK AUR WISH?" if i==13 else "AB SSD CHAHIYE!",
+                  402,101,PINK if i==13 else GOLD)
             wishlist(c,143,652,.49,1,cover=True)
         else:
             title(c,"SANTA NE",358,127,WHITE)
             title(c,"REJECT KAR DIYA?!",489,126,GOLD,tilt=-.025)
-        if i>=12:
+        if i>=14:
             ssd_wish(c,521,827,.87,-.034)
         else:
             envelope(c,515,854,.99 if not ending else .70,-.09 if i==0 else .065)
         self.actor(c,"golu",282 if not ending else 267,1131,1.07 if not ending else .97,t,
-                   "shock" if not ending else "excited" if i>=12 else "confused",
+                   "shock" if not ending else "excited" if i>=14 else "confused",
                    ("head","cheer") if not ending else ("head","hip"),(.90,-.28),-.09)
         if ending:
             self.actor(c,"raju",833,1185,.73,t,"smirk",("hip","hold"),(-.88,-.12),.10)
         self.actor(c,"nikki",769 if not ending else 562,1124,.99 if not ending else .85,t,
-                   "laugh" if i>=12 else "doubt",("hip","hold"),(-.90,-.22),.08)
+                   "laugh" if i>=14 else "doubt",("hip","hold"),(-.90,-.22),.08)
 
     def wishlist_shot(self,c,i,t,u):
         title(c,"BAS 12 GAMES?!",402,130,GOLD,tilt=-.02)
@@ -621,11 +613,34 @@ class SantaReel:
                 c.set_source_rgba(*hexc(GOLD),.67)
                 c.fill()
 
-    def trust(self,c,i,t):
-        heading="PROOF KYA HAI?" if i==8 else (
-            "PAYMENT SE PEHLE DEKHO" if t<self.proof_at else "WHATSAPP DELIVERY PROOFS")
-        title(c,heading,406,96,PINK if i==8 else MINT)
+    def sale(self,c,i,t,u):
+        title(c,"WINTER SALE IS LIVE",390,104,WHITE)
         if i==8:
+            title(c,"BUY 2 ELIGIBLE PC GAMES",544,68,GOLD)
+            title(c,"GET 10% OFF",730,125,MINT)
+            for j,genre in enumerate(("racing","action")):
+                x=171+j*128
+                c.save()
+                c.translate(x,940)
+                c.rotate((2*j-1)*.07)
+                box(c,-58,-76,116,152,LILAC,"#554168",13)
+                genre_icon(c,genre,0,-3,.43,t)
+                c.restore()
+            box(c,407,884,490,109,GOLD,"#FFD778",27)
+            title(c,"CODE  CPGS10",941,62,"#482642",x=652,width=455,display=False)
+        else:
+            title(c,"ORDERS OVER ₹350",540,86,GOLD)
+            title(c,"FREE CANVA PRO ACCESS*",672,88,MINT)
+            gift(c,521,904,.96+ease_out_back(u/.48)*.12,t)
+            title(c,"*Check gift access terms before ordering.",784,44,WHITE,display=False)
+        self.actor(c,"raju",283,1169,.94,t,"smirk",("hip","hold"),(.91,-.29),-.076)
+        self.actor(c,"golu",727,1181,.87,t,"excited",("head","hip"),(-.90,-.31),.105)
+
+    def trust(self,c,i,t):
+        heading="PROOF KYA HAI?" if i==10 else (
+            "PAYMENT SE PEHLE DEKHO" if t<self.proof_at else "WHATSAPP DELIVERY PROOFS")
+        title(c,heading,406,96,PINK if i==10 else MINT)
+        if i==10:
             phone(c,174,586,680,345,LILAC)
             title(c,"PAYMENT SE PEHLE",710,72,WHITE)
             title(c,"PROOF DEKHO",809,67,CYAN)
@@ -634,7 +649,7 @@ class SantaReel:
             for j,label in enumerate(("GST REGISTERED","UDYAM (MSME) REGISTERED")):
                 y=796+j*115
                 box(c,167,y-42,705,86,MINT,"#253447",17)
-                if t>=self.starts[9]+.20+j*1.38:
+                if t>=self.starts[11]+.20+j*1.38:
                     tick(c,213,y)
                 title(c,label,y,48,WHITE,x=539,width=604,display=False)
         else:
@@ -648,7 +663,7 @@ class SantaReel:
             c.paint()
             c.restore()
         self.actor(c,"golu",147,1240,.61,t,"happy",("hip","down"),(.81,-.13),-.085)
-        self.actor(c,"nikki",458,1200,.89,t,"doubt" if i==8 else "smirk",
+        self.actor(c,"nikki",458,1200,.89,t,"doubt" if i==10 else "smirk",
                    ("hold","hip"),(.84,-.16),-.025)
         self.actor(c,"raju",803,1189,.86,t,"smirk",("hold","hip"),(-.92,-.20),.072)
 
@@ -668,15 +683,20 @@ class SantaReel:
             x=(j*177+11*math.sin(t+j))%W
             y=236+(j*121-20*t)%1391
             disk(c,x,y,2+j%3,GOLD if j%2 else MINT,.31)
-        title(c,"CHEAP PC GAMES",410,104,WHITE)
-        title(c,"STORE",525,118,WHITE)
-        title(c,f"PC GAMES {PRICE} SE*",702,104,GOLD)
-        box(c,102,830,837,123,GOLD,"#FFD775",29)
-        title(c,URL,893,76,"#382345",x=520,width=787,display=False)
-        title(c,"LINK IN BIO",1030,73,CYAN)
-        title(c,"MERRY CHRISTMAS",1156,66,GOLD,x=500,width=762)
-        christmas_tree(c,832,1156,1.02)
-        title(c,"*Selected games/plans. Check listing details.",1288,41,WHITE,width=825,display=False)
+        title(c,"CHEAP PC GAMES STORE",398,85,WHITE)
+        title(c,"WINTER SALE IS LIVE",515,76,MINT)
+        title(c,f"PC GAMES {PRICE} SE*",629,79,GOLD)
+        box(c,105,715,832,175,GOLD,"#3D2949",25)
+        title(c,"2 ELIGIBLE PC GAMES  ·  10% OFF",770,55,WHITE,display=False)
+        title(c,"CODE  CPGS10",835,66,GOLD,display=False)
+        box(c,105,932,832,163,MINT,"#293745",25)
+        title(c,"ORDERS OVER ₹350",980,49,WHITE,display=False)
+        title(c,"FREE CANVA PRO ACCESS*",1045,57,MINT,display=False)
+        box(c,105,1144,832,109,GOLD,"#FFD775",27)
+        title(c,URL,1200,73,"#382345",x=520,width=780,display=False)
+        title(c,"LINK IN BIO",1302,54,CYAN)
+        title(c,"*Selected games/plans. Check gift access terms.",
+              1398,36,WHITE,width=823,display=False)
         logo(c,x=916,y=240,size=126)
 
 
@@ -689,6 +709,8 @@ def cover(path):
     title(c,"SANTA NE BHI",398,133,WHITE,width=937)
     title(c,"REJECT",542,119,RED,x=213,width=363,tilt=-.022)
     title(c,"KAR DIYA?!",546,119,GOLD,x=685,width=530,tilt=-.022)
+    box(c,279,641,487,64,GOLD,"#8E4053",19)
+    title(c,"WINTER SALE LIVE",674,45,WHITE,width=452,display=False)
     wishlist(c,890,844,.77,1,cover=True,height=755)
     draw_character(c,"golu",276,1098,1.24,mouth=.22,expr="shock",arm=("head","hold"),
                    look=(.89,-.22),t=.31)
@@ -713,7 +735,7 @@ def main():
     if not args.cover:
         names=("listing-title.png","listing-price.png","listing-art.png","listing-terms.png",
                "store-faq.png","delivery-proofs.png")
-        required.extend([*(ART/name for name in names),*(VOICES/f"{i:02d}.wav" for i in range(1,15))])
+        required.extend([*(ART/name for name in names),GIFT_VOICE,*(VOICES/f"{i:02d}.wav" for i in range(1,17) if i!=10)])
     missing=[str(p) for p in required if not p.is_file()]
     if missing:
         parser.error("Missing inputs:\n  "+"\n  ".join(missing))
@@ -728,7 +750,7 @@ def main():
            for i,line in enumerate(movie.timeline)],flush=True)
     if args.preview:
         times=[line["start"]+.64*(line["end"]-line["start"]) for line in movie.timeline]
-        times.extend([0,movie.price_at+.24,movie.starts[9]+1.85,movie.proof_at+.23,movie.endcard+.73])
+        times.extend([0,movie.price_at+.24,movie.starts[11]+1.85,movie.proof_at+.23,movie.endcard+.73])
         for i,t in enumerate(times,1):
             movie.frame(t).write_to_png(str(out/f"shot-{i:02d}.png"))
         cover(out/f"{NAME}_cover.png")
