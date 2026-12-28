@@ -68,7 +68,7 @@ CHARS = {
  "raju": dict(skin="#A86E46", top="#2FA58A", top2="#23806B", hair="neat", glasses=True, name="RAJU"),
  "nikki": dict(skin="#D49A6A", top="#FF5D8F", top2="#E04374", hair="long", glasses=False, name="NIKKI"),
 }
-def draw_character(ctx, kind, x, y, s=1.0, mouth=0.0, expr="normal", t=0.0, look=(0,0), arm="down", prop=None, blink=False):
+def draw_character(ctx, kind, x, y, s=1.0, mouth=0.0, expr="normal", t=0.0, look=(0,0), arm="down", prop=None, blink=False, *, sync_mouth=False):
     c=CHARS[kind]; skin=hexc(c["skin"]); lw=7*s
     ctx.save(); ctx.translate(x,y); ctx.scale(s,s); lw=7
     # body
@@ -227,9 +227,9 @@ def draw_character(ctx, kind, x, y, s=1.0, mouth=0.0, expr="normal", t=0.0, look
         ellipse(ctx,side*75,55,20,12); ctx.set_source_rgba(1,0.45,0.45,0.35); ctx.fill()
     # mouth
     my=82
-    if mouth>0.08 or expr in ("shock","laugh","cry","excited"):
+    if mouth>0.08 or (not sync_mouth and expr in ("shock","laugh","cry","excited")):
         base={"shock":0.7,"laugh":0.55+0.35*abs(math.sin(t*14)),"cry":0.6+0.2*abs(math.sin(t*9)),"excited":0.75}.get(expr,0)
-        o = max(mouth, base)
+        o = mouth if sync_mouth else max(mouth, base)
         mw = 26 if expr=="shock" else (54 if expr in ("laugh","cry","excited") else 42); mh = 10+34*o
         ellipse(ctx,0,my,mw,mh); fill_stroke(ctx,hexc("#5A1622"),6)
         ellipse(ctx,0,my+mh*0.45,mw*0.6,mh*0.35); ctx.set_source_rgb(*hexc("#E2697A")); ctx.fill()
